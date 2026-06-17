@@ -9,6 +9,8 @@
 
 export HOMEaigfs=/lfs/h2/emc/da/noscrub/cory.r.martin/aigfs/prod_pkg
 
+source $HOMEaigfs/versions/run.ver
+
 module load intel/${intel_ver:?}
 module load wgrib2/${wgrib2_ver:?}
 module load libjpeg-turbo/${libjpeg_turbo_ver:?}
@@ -17,3 +19,15 @@ source ${HOMEaigfs}/venv/bin/activate
 
 module list
 
+### create working directory
+
+
+### copy files, generate ICs
+
+
+
+### run model
+
+
+
+## copy output to final directory
