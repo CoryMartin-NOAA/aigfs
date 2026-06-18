@@ -1,4 +1,4 @@
-#PBS -N aigfs_forecast_%CYC%
+#PBS -N aigfs_forecast
 #PBS -j oe
 #PBS -S /bin/bash
 #PBS -q dev
@@ -9,14 +9,19 @@
 
 # Set the below via env variables
 export DATAROOT=${DATAROOT:-/lfs/h2/emc/da/noscrub/cory.r.martin/aigfs/test}
+export PDy="20250205"
 export PDY=${PDY:-$(date +%Y%m%d)}
 export cyc=${cyc:-00}
 export gDUMP=${gDUMP:-"gdas"}
+export COMROOT_IN=${COMROOT_IN:-/lfs/h2/emc/da/noscrub/cory.r.martin/aigfs/prod/}
+export COMROOT_OUT=${COMROOT_OUT:-/lfs/h2/emc/da/noscrub/cory.r.martin/aigfs/com/prod_ic}
 
 export HOMEaigfs=/lfs/h2/emc/da/noscrub/cory.r.martin/aigfs/prod_pkg
 
 source $HOMEaigfs/versions/run.ver
 
+module load prod_envir
+module load prod_util
 module load intel/${intel_ver:?}
 module load wgrib2/${wgrib2_ver:?}
 module load libjpeg-turbo/${libjpeg_turbo_ver:?}
@@ -26,6 +31,7 @@ source ${HOMEaigfs}/venv/bin/activate
 module list
 
 ### create working directory
+export jobid=${jobid:-$PBS_JOBID}
 export DATA=${DATA:-${DATAROOT:?}/${jobid:?}}
 mkdir -p $DATA
 cd $DATA
@@ -60,12 +66,15 @@ export NET=${NET:-aigfs}
 export RUN=${RUN:-aigfs}
 
 # Locations of incoming data
-export COMINgfs=${COMINgfs:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$PDY/$cyc/atmos
-export COMINgfsm1=${COMINgfsm1:-$(compath.py  ${envir}/gfs/${gfs_ver})}/gfs.$m1_PDY/$m1_cyc/atmos
-export COMINgfsm2=${COMINNgfsm2:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$m2_PDY/$m2_cyc/atmos
+#export COMINgfs=${COMINgfs:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$PDY/$cyc/atmos
+#export COMINgfsm1=${COMINgfsm1:-$(compath.py  ${envir}/gfs/${gfs_ver})}/gfs.$m1_PDY/$m1_cyc/atmos
+#export COMINgfsm2=${COMINNgfsm2:-$(compath.py ${envir}/gfs/${gfs_ver})}/gfs.$m2_PDY/$m2_cyc/atmos
+export COMINgfs=${COMINgfs:-$COMROOT_IN/$gDUMP.$PDY/$cyc/atmos}
+export COMINgfsm1=${COMINgfsm1:-$COMROOT_IN/$gDUMP.$m1_PDY/$m1_cyc/atmos}
+export COMINgfsm2=${COMINNgfsm2:-$COMROOT_IN/$gDUMP.$m2_PDY/$m2_cyc/atmos}
 
 # Locations of outgoing data
-export COMOUT=${COMOUT:-$(compath.py -o $NET/$aigfs_ver/$RUN.$PDY)}/${cyc}/model/atmos/init
+export COMOUT=${COMOUT:-$COMROOT_OUT/$RUN.$PDY/${cyc}/}
 
 # Create output directories
 mkdir -p $COMOUT
